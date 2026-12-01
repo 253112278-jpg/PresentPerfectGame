@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Present Perfect Race</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #25134c, #7752bb);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    margin: 0;
+}
+
+.juego {
+    background: white;
+    max-width: 500px;
+    width: 100%;
+    padding: 25px;
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 8px 25px #0004;
+}
+
+h1 {
+    color: #6742a8;
+    margin-bottom: 5px;
+}
+
+.descripcion {
+    color: #777;
+}
+
+.pista {
+    background: #ded6ee;
+    padding: 15px;
+    border-radius: 15px;
+    margin: 20px 0;
+}
+
+.linea {
+    height: 12px;
+    background: #b6a3d7;
+    border-radius: 20px;
+    position: relative;
+}
+
+.avance {
+    height: 12px;
+    width: 0%;
+    background: #35ae7b;
+    border-radius: 20px;
+    transition: width .5s;
+}
+
+.auto {
+    font-size: 30px;
+    text-align: left;
+    position: relative;
+    margin-top: -18px;
+    transition: margin-left .5s;
+}
+
+.meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #6845a9;
+    font-weight: bold;
+}
+
+.pregunta {
+    font-size: 21px;
+    color: #39245f;
+    margin: 25px 0;
+}
+
+.opcion {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border: 2px solid #e5dafa;
+    border-radius: 12px;
+    background: #f7f2ff;
+    color: #6845a9;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.opcion:hover:not(:disabled) {
+    background: #e9ddff;
+}
+
+.opcion:disabled {
+    cursor: default;
+}
+
+.correcta {
+    background: #d5f6df !important;
+    border-color: #39aa6a;
+}
+
+.incorrecta {
+    background: #ffe0e0 !important;
+    border-color: #df6262;
+}
+
+.mensaje {
+    min-height: 45px;
+    font-weight: bold;
+    color: #6742a8;
+}
+
+button.principal {
+    width: 100%;
+    padding: 14px;
+    background: #7048b5;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#siguiente, #final {
+    display: none;
+}
+
+#final h2 {
+    color: #7048b5;
+    font-size: 28px;
+}
+
+#trofeo {
+    font-size: 70px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="juego">
+
+    <h1>🏎️ Present Perfect Race</h1>
+
+    <p class="descripcion">
+        ¡Responde correctamente y llega a la meta!
+    </p>
+
+    <div id="partida">
+
+        <div class="meta">
+            <span>🏁 SALIDA</span>
+            <span>🏆 META</span>
+        </div>
+
+        <div class="pista">
+            <div class="linea">
+                <div class="avance" id="avance"></div>
+            </div>
+
+            <div class="auto" id="auto">🏎️</div>
+        </div>
+
+        <p id="progreso">Reto 1 de 8</p>
+
+        <p>
+            ⭐ Puntos: <strong id="puntos">0</strong>
+        </p>
+
+        <h2>Resuelve el reto:</h2>
+
+        <div class="pregunta" id="pregunta"></div>
+
+        <div id="opciones"></div>
+
+        <div class="mensaje" id="mensaje"></div>
+
+        <button class="principal" id="siguiente"
+        onclick="avanzar()">
+            Continuar ➜
+        </button>
+
+    </div>
+
+    <div id="final">
+
+        <div id="trofeo">🏆</div>
+
+        <h2>¡Llegaste a la meta!</h2>
+
+        <p id="resultado"></p>
+
+        <p id="clasificacion"></p>
+
+        <button class="principal" onclick="reiniciar()">
+            Volver a correr 🔄
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const retos = [
+
+{
+    pregunta: "She _____ finished her homework.",
+    opciones: ["have", "has", "having"],
+    correcta: "has",
+    explicacion: "SHE utiliza HAS."
+},
+
+{
+    pregunta: "I have _____ my breakfast.",
+    opciones: ["eat", "eaten", "eating"],
+    correcta: "eaten",
+    explicacion: "EATEN es el participio de EAT."
+},
+
+{
+    pregunta: "They _____ visited Paris.",
+    opciones: ["has", "have", "is"],
+    correcta: "have",
+    explicacion: "THEY utiliza HAVE."
+},
+
+{
+    pregunta: "He has _____ a book.",
+    opciones: ["read", "reads", "reading"],
+    correcta: "read",
+    explicacion: "READ es el participio de READ."
+},
+
+{
+    pregunta: "We _____ played soccer.",
+    opciones: ["has", "have", "having"],
+    correcta: "have",
+    explicacion: "WE utiliza HAVE."
+},
+
+{
+    pregunta: "She has _____ the movie.",
+    opciones: ["watch", "watched", "watching"],
+    correcta: "watched",
+    explicacion: "WATCHED es el participio de WATCH."
+},
+
+{
+    pregunta: "He _____ eaten pizza.",
+    opciones: ["have", "has", "having"],
+    correcta: "has",
+    explicacion: "HE utiliza HAS."
+},
+
+{
+    pregunta: "I have _____ my room.",
+    opciones: ["clean", "cleaning", "cleaned"],
+    correcta: "cleaned",
+    explicacion: "CLEANED es el participio de CLEAN."
+}
+
+];
+
+let actual = 0;
+let puntos = 0;
+let respondido = false;
+
+function mostrarReto() {
+
+    respondido = false;
+
+    const reto = retos[actual];
+
+    document.getElementById("progreso").textContent =
+        "Reto " + (actual + 1) + " de " + retos.length;
+
+    document.getElementById("pregunta").textContent =
+        reto.pregunta;
+
+    document.getElementById("mensaje").textContent = "";
+
+    document.getElementById("siguiente").style.display = "none";
+
+    document.getElementById("avance").style.width =
+        (actual / retos.length * 100) + "%";
+
+    document.getElementById("auto").style.marginLeft =
+        (actual / retos.length * 100) + "%";
+
+    const contenedor = document.getElementById("opciones");
+
+    contenedor.innerHTML = "";
+
+    reto.opciones.forEach(opcion => {
+
+        const boton = document.createElement("button");
+
+        boton.textContent = opcion;
+
+        boton.className = "opcion";
+
+        boton.onclick = () => comprobar(opcion, boton);
+
+        contenedor.appendChild(boton);
+
+    });
+
+}
+
+function comprobar(respuesta, botonElegido) {
+
+    if (respondido) return;
+
+    respondido = true;
+
+    const reto = retos[actual];
+
+    const botones = document.querySelectorAll(".opcion");
+
+    botones.forEach(boton => {
+
+        boton.disabled = true;
+
+        if (boton.textContent === reto.correcta) {
+            boton.classList.add("correcta");
+        }
+
+    });
+
+    if (respuesta === reto.correcta) {
+
+        puntos += 10;
+
+        document.getElementById("mensaje").textContent =
+            "🎉 ¡Correcto! ¡Avanzas en la carrera!";
+
+    } else {
+
+        botonElegido.classList.add("incorrecta");
+
+        document.getElementById("mensaje").textContent =
+            "❌ " + reto.explicacion;
+
+    }
+
+    document.getElementById("puntos").textContent = puntos;
+
+    document.getElementById("siguiente").style.display = "block";
+
+}
+
+function avanzar() {
+
+    actual++;
+
+    if (actual < retos.length) {
+
+        mostrarReto();
+
+    } else {
+
+        terminar();
+
+    }
+
+}
+
+function terminar() {
+
+    document.getElementById("partida").style.display = "none";
+
+    document.getElementById("final").style.display = "block";
+
+    document.getElementById("avance").style.width = "100%";
+
+    document.getElementById("auto").style.marginLeft = "100%";
+
+    document.getElementById("resultado").textContent =
+        "Tu puntuación fue de " + puntos + " de 80 puntos.";
+
+    let clasificacion;
+
+    if (puntos >= 70) {
+        clasificacion = "¡Piloto experto! 🏆";
+    } else if (puntos >= 40) {
+        clasificacion = "¡Buen trabajo, piloto! 🥇";
+    } else {
+        clasificacion = "¡Sigue practicando! 🌟";
+    }
+
+    document.getElementById("clasificacion").textContent =
+        clasificacion;
+
+}
+
+function reiniciar() {
+
+    actual = 0;
+    puntos = 0;
+
+    document.getElementById("partida").style.display = "block";
+
+    document.getElementById("final").style.display = "none";
+
+    document.getElementById("puntos").textContent = "0";
+
+    mostrarReto();
+
+}
+
+mostrarReto();
+
+</script>
+
+</body>
+</html>
